@@ -36,17 +36,19 @@ func (c *RunCommand) Run(ctx context.Context, out *console.Console) error {
 	return nil
 }
 
-type ListCommand struct{ fresh, noNotification bool }
+type ListCommand struct{ fresh, noStore, noNotification, fail bool }
 
 func (*ListCommand) Name() string        { return "health:list" }
 func (*ListCommand) Description() string { return "List stored health results" }
 func (c *ListCommand) Flags(f *flag.FlagSet) {
 	f.BoolVar(&c.fresh, "fresh", false, "Run checks before listing results")
-	f.BoolVar(&c.noNotification, "do-not-send-notifications", false, "Do not send notifications for fresh results")
+	f.BoolVar(&c.noStore, "do-not-store-results", false, "Do not store fresh results")
+	f.BoolVar(&c.noNotification, "no-notification", false, "Do not send notifications for fresh results")
+	f.BoolVar(&c.fail, "fail-command-on-failing-check", false, "Exit with an error when stored checks fail")
 }
 func (c *ListCommand) Run(ctx context.Context, out *console.Console) error {
 	if c.fresh {
-		if _, err := From(ctx).Run(ctx, RunOptions{NoNotification: c.noNotification}); err != nil {
+		if _, err := From(ctx).Run(ctx, RunOptions{DoNotStoreResults: c.noStore, NoNotification: c.noNotification}); err != nil {
 			return err
 		}
 	}
@@ -60,6 +62,9 @@ func (c *ListCommand) Run(ctx context.Context, out *console.Console) error {
 	}
 	for _, r := range snapshot.CheckResults {
 		out.Infof("%s: %s - %s", r.Label, r.Status, r.Summary())
+	}
+	if c.fail && snapshot.CommandFailed() {
+		return errors.New("health: stored checks failed")
 	}
 	return nil
 }

@@ -173,6 +173,7 @@ func TestCommandsOptionsAndIsolatedRegistration(t *testing.T) {
 	}
 	first.Command("health:check").AssertSuccessful()
 	first.Command("health:list").AssertSuccessful().AssertErrorOutputContains("warning")
+	first.Command("health:list --fresh --no-notification --do-not-store-results --fail-command-on-failing-check").AssertFailed().AssertErrorOutputContains("warning")
 	latest, err = health.From(second.Context()).Latest(second.Context())
 	if err != nil || latest != nil {
 		t.Fatal("applications shared state")
