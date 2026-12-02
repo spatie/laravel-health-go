@@ -1,14 +1,14 @@
-# {{description}}
+# Monitor the health of a Laravel Go application
 
-[![Latest version](https://img.shields.io/github/v/release/{{owner}}/{{repository}}?style=flat-square)](https://github.com/{{owner}}/{{repository}}/releases)
-[![Tests](https://img.shields.io/github/actions/workflow/status/{{owner}}/{{repository}}/ci.yml?branch=main&style=flat-square)](https://github.com/{{owner}}/{{repository}}/actions/workflows/ci.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/{{owner}}/{{repository}}.svg)](https://pkg.go.dev/github.com/{{owner}}/{{repository}})
+[![Latest version](https://img.shields.io/github/v/release/spatie/laravel-health-go?style=flat-square)](https://github.com/spatie/laravel-health-go/releases)
+[![Tests](https://img.shields.io/github/actions/workflow/status/spatie/laravel-health-go/ci.yml?branch=main&style=flat-square)](https://github.com/spatie/laravel-health-go/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/spatie/laravel-health-go.svg)](https://pkg.go.dev/github.com/spatie/laravel-health-go)
 
-{{description}}
+Monitor disk usage, databases, cache, Redis, queue workers, scheduled tasks and remote services. Store results, show a dashboard and receive notifications when checks need attention.
 
 ## Support us
 
-[<img src="https://spatie.be/github-ad-image/{{repository}}.jpg" alt="Support Spatie's open source work" width="419px" />](https://spatie.be/github-ad-click/{{repository}})
+[<img src="https://spatie.be/github-ad-image/laravel-health-go.jpg" alt="Support Spatie's open source work" width="419px" />](https://spatie.be/github-ad-click/laravel-health-go)
 
 We invest a lot of resources into creating [best in class open source packages](https://spatie.be/open-source). You can support us by [buying one of our paid products](https://spatie.be/open-source/support-us).
 
@@ -16,25 +16,30 @@ We highly appreciate you sending us a postcard from your hometown, mentioning wh
 
 ## Installation
 
-Requires Go 1.27 or newer. After the first release:
+Requires Go 1.27 or newer.
 
 ```sh
-go get github.com/{{owner}}/{{repository}}@v0.1.0
+go get github.com/spatie/laravel-health-go@v0.1.0
 ```
-
-During development, use `go work init . ../{{repository}}` from a neighboring application instead of committing a local `replace` directive.
 
 Install the package explicitly in `bootstrap/app.go`:
 
 ```go
 import (
-    "github.com/{{owner}}/{{repository}}"
+    health "github.com/spatie/laravel-health-go"
     laravel "go.laravel.com"
 )
 
 func Options() laravel.Options {
     return laravel.Options{
-        Packages: []laravel.Package{ {{package_name}}.New() },
+        Packages: []laravel.Package{
+            health.New(func(cfg *health.Config) {
+                cfg.Checks = []health.Registration{
+                    health.Register("UsedDiskSpace", health.UsedDiskSpaceCheck{}),
+                    health.Register("Database", health.DatabaseCheck{}),
+                }
+            }),
+        },
     }
 }
 ```
@@ -44,12 +49,16 @@ This package requires Laravel Go `go.laravel.com v0.1.0`.
 ## Usage
 
 ```go
-message := {{package_name}}.From(r).Message
+snapshot, err := health.From(ctx).Run(ctx, health.RunOptions{})
 ```
 
-`r` is the handler's `*web.Request`. From a job or listener, pass its `context.Context` instead. The service defaults to `Hello from Spatie!`. Set `{{env_prefix}}_MESSAGE` or pass a callback to `New(func(cfg *{{package_name}}.Config) { cfg.Message = "Custom message" })`. Explicit callbacks run after environment defaults. Set `cfg.Service` to supply a service instance instead of creating one from `cfg.Message`.
+Pass the handler's request or a job's context. Handle the error before reading the snapshot. Schedule runs every minute or run `laravel health:check` manually. Register `health.Simple`, `health.JSONResults` or `health.Page` on your application's router for HTTP access.
 
-See the [documentation](https://spatie.be/docs/{{repository}}/v1/introduction).
+The default store uses Laravel's configured cache. Checks, stores, database models, heartbeat jobs, notification channels and the dashboard renderer are replaceable. Configuration callbacks run after environment defaults.
+
+This is a Go port of [spatie/laravel-health](https://github.com/spatie/laravel-health). Read the [port differences](docs/introduction.md#differences-from-php) before migrating an existing installation.
+
+See the [documentation](https://spatie.be/docs/laravel-health-go/v1/introduction).
 
 ## Testing
 
@@ -72,7 +81,7 @@ Please review [our security policy](SECURITY.md) on how to report security vulne
 ## Credits
 
 - [Freek Van der Herten](https://github.com/freekmurze)
-- [All Contributors](https://github.com/{{owner}}/{{repository}}/graphs/contributors)
+- [All Contributors](https://github.com/spatie/laravel-health-go/graphs/contributors)
 
 ## License
 

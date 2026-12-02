@@ -1,6 +1,6 @@
 ---
 title: v1
-slogan: {{description_quoted}}
-githubUrl: https://github.com/{{owner}}/{{repository}}
+slogan: "Monitor the health of a Laravel Go application"
+githubUrl: https://github.com/spatie/laravel-health-go
 branch: main
 ---
