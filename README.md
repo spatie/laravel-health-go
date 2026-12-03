@@ -49,10 +49,12 @@ This package requires Laravel Go `go.laravel.com v0.1.0`.
 ## Usage
 
 ```go
-snapshot, err := health.From(ctx).Run(ctx, health.RunOptions{})
+func checkHealth(ctx context.Context) (*health.Snapshot, error) {
+    return health.From(ctx).Run(ctx, health.RunOptions{})
+}
 ```
 
-Pass the handler's request or a job's context. Handle the error before reading the snapshot. Schedule runs every minute or run `laravel health:check` manually. Register `health.Simple`, `health.JSONResults` or `health.Page` on your application's router for HTTP access.
+Pass the handler's request or a job's context. The function returns the snapshot and any run error to its caller. Schedule runs every minute or run `laravel health:check` manually. Register `health.Simple`, `health.JSONResults` or `health.Page` on your application's router for HTTP access.
 
 The default store uses Laravel's configured cache. Checks, stores, database models, heartbeat jobs, notification channels and the dashboard renderer are replaceable. Configuration callbacks run after environment defaults.
 
