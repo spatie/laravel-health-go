@@ -1,16 +1,28 @@
 ---
 title: CPU load
-weight: 6
+weight: 5
 ---
 
-This check monitors your server's load average. It warns above 1 and fails above 2 by default.
+This check makes sure your CPU load isn't too high.
+
+## Installation
+
+The check is included in this Go package. It needs an operating system that provides load averages. Windows is not supported.
+
+## Usage
+
+The check monitors Unix CPU load numbers. You can choose the load average over the last minute, five minutes or fifteen minutes using `Period`.
+
+Here's how you can register a check for the last five minutes.
 
 ```go
-health.Register("CPULoad", health.CPULoadCheck{
-    Period: 5*time.Minute,
-    WarnAbove: 2,
-    FailAbove: 4,
-})
+func cpuCheck() health.Registration {
+	return health.Register("CPULoad", health.CPULoadCheck{
+		Period:    5 * time.Minute,
+		WarnAbove: 2,
+		FailAbove: 4,
+	})
+}
 ```
 
-`Period` can be 1, 5 or 15 minutes. The default is one minute. These are load averages, not CPU usage percentages or a delay before running. A value equal to a threshold does not cross it. Windows does not provide load averages and returns an error.
+By default, the check uses the last minute, warns above 1 and fails above 2. Register multiple checks with different names to monitor more than one period.

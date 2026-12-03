@@ -3,17 +3,47 @@ title: Via Oh Dear
 weight: 5
 ---
 
-Oh Dear can monitor your health results, notify you through its channels and snooze alerts during maintenance.
+Your application can be in such a bad state that it can't send notifications anymore. A possible solution is to let [Oh Dear](https://ohdear.app) monitor your checks and send notifications for you.
+
+Using Oh Dear also lets you snooze notifications and use delivery channels such as Telegram, Discord, Microsoft Teams and webhooks.
+
+This package can register a protected endpoint where Oh Dear's application health check reads the latest results.
+
+## Adding a health check endpoint to your Laravel app
+
+Oh Dear sends an HTTP request to your application, which responds with JSON containing the health check results. Set `OhDearPath` to register this endpoint.
 
 ```go
-health.New(func(cfg *health.Config) {
-    cfg.OhDearPath = "/oh-dear-health-check-results"
-    cfg.OhDearSecret = secret
-})
+func healthPackage() *health.Package {
+	return health.New(func(cfg *health.Config) {
+		cfg.OhDearPath = "/oh-dear-health-check-results"
+	})
+}
 ```
 
-This explicitly registers a bare route. The secret is required and startup fails without it. Alternatively register `health.OhDear` on an application-owned route.
+Add the package to `Options.Packages` in `bootstrap/app.go`. Set `OH_DEAR_HEALTH_CHECK_SECRET` in your application's environment to the secret shown in Oh Dear's application health settings. You can also set `Config.OhDearSecret` in code. The endpoint requires a secret and startup fails without it.
 
-Configure the same secret in Oh Dear. It sends it in the `oh-dear-health-check-secret` header. Missing or wrong secrets return 403 before running checks. Responses use the PHP-compatible `finishedAt` and `checkResults` fields. Oh Dear monitors those statuses even when the HTTP response status is 200.
+## Adding health checks
 
-Set `FreshResults = false` to expose results collected by the scheduler instead of running probes on every poll. Disable package notifications if Oh Dear owns alert delivery.
+Now that you have registered an endpoint, [add some checks to your app](../basic-usage/registering-your-first-check.md).
+
+## Configuring the health check at Oh Dear
+
+In Oh Dear's application health settings, fill in your application's full endpoint URL and the same secret. Oh Dear sends the secret in the `oh-dear-health-check-secret` header. A missing or incorrect secret returns 403.
+
+The response contains `finishedAt` and `checkResults`, using the same field names as the PHP package. Oh Dear reads the check statuses even when the response status is 200.
+
+## Avoid stored results and sending notifications locally
+
+Oh Dear notifies you when something goes wrong, so you can disable notifications from the package itself.
+
+If you don't want to persist results locally, use an in-memory store. Keep a store configured because the endpoint reads it after running the checks.
+
+```go
+func configureOhDear(cfg *health.Config) {
+	cfg.NotificationsEnabled = false
+	cfg.Stores = []health.ResultStore{&health.MemoryStore{}}
+}
+```
+
+Checks run on each request by default. Set `FreshResults = false` if Oh Dear should read results collected by your scheduler instead. In that case, use a persistent store shared by the scheduler and web process.

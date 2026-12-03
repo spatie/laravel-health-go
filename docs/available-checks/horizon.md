@@ -1,16 +1,26 @@
 ---
 title: Horizon
-weight: 10
+weight: 13
 ---
 
-Laravel Go does not include PHP Horizon. To monitor an existing Horizon deployment, provide an adapter that reads its supervisor repository.
+This check makes sure Horizon is running. It reports a warning when the first supervisor is paused and a failure when no supervisors are running.
+
+Laravel Go does not include PHP Horizon. To monitor an existing Horizon deployment, provide a function that reads its supervisor statuses. To monitor native Laravel Go workers, use the [queue check](queue.md).
+
+## Usage
+
+Here's how you can register the check.
 
 ```go
-health.Register("Horizon", health.HorizonCheck{
-    Supervisors: supervisorStatuses,
-})
+func horizonCheck(supervisors func(context.Context) ([]string, error)) health.Registration {
+	return health.Register("Horizon", health.HorizonCheck{Supervisors: supervisors})
+}
 ```
 
-`supervisorStatuses` has signature `func(context.Context) ([]string, error)`. An empty list fails. If the first supervisor is `paused`, the result is a warning, matching the PHP check. A nonempty list otherwise succeeds. Optionally set `HeartbeatURL` to ping an external monitor after a healthy check.
+## Ping configuration
 
-No PHP processes are discovered automatically. For native Laravel Go workers, use the [queue check](queue.md).
+Set `HeartbeatURL` to ping an external monitor after a healthy check. Unlike PHP, a failed ping also makes the check fail.
+
+### Fail after minutes
+
+Set `Registration.FailAfter` to report warnings before failures, for example `3*time.Minute`. This can avoid false alarms during deployments. The grace period uses Laravel's cache.

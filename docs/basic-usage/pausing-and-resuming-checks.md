@@ -3,13 +3,24 @@ title: Pausing and resuming checks
 weight: 5
 ---
 
-Temporarily pause checks to avoid alerts during deployments or maintenance.
+You might want to temporarily pause checks to avoid unnecessary alerts during deployments or maintenance.
+
+## Pause checks
+
+You can pause checks for a specified duration. By default, the Go command pauses checks for 60 minutes. Use `--minutes` to change this.
 
 ```sh
-laravel health:pause --minutes=5
-laravel health:resume
+go run . health:pause --minutes=5
 ```
 
-The default CLI pause is 60 minutes. A pause must be positive. While paused, no checks, stores or notifications run. Endpoints continue to serve the previous stored results, not a fabricated healthy response.
+During the pause period, checks will not run and no alerts will be triggered. Endpoints continue to serve the previous stored results.
 
-From code use `health.Pause(ctx, 5*time.Minute)` and `health.Resume(ctx)`. The marker lives in Laravel's default cache. Use a shared cache when the CLI and server run in separate processes.
+## Resume checks
+
+If you need to resume checks before the pause ends, use the following command:
+
+```sh
+go run . health:resume
+```
+
+Use a shared default cache when the CLI and server run in separate processes.

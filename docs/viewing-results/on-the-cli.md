@@ -1,12 +1,12 @@
 ---
 title: On the CLI
-weight: 2
+weight: 3
 ---
 
-View the latest stored results with:
+To view the results of all checks, run this command:
 
 ```sh
-laravel health:list
+go run . health:list
 ```
 
 Add `--fresh` to run the checks first. Add `--no-notification` to suppress delivery during that fresh run. `--do-not-store-results` leaves the previous stored snapshot untouched. `--fail-command-on-failing-check` exits unsuccessfully when the displayed snapshot contains warning, failed or crashed results.

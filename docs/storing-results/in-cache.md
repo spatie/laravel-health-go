@@ -1,14 +1,18 @@
 ---
-title: In cache
-weight: 3
+title: In the cache
+weight: 2
 ---
 
-Use `CacheStore` to store the latest result in Laravel's cache. This is the default and needs no migration.
+When using `CacheStore`, the latest check results are written to the cache. This is the default store and needs no migration.
+
+Configure it in `Config.Stores`:
 
 ```go
-cfg.Stores = []health.ResultStore{
-    health.CacheStore{Store: "redis", Key: "health:results"},
+func configureCacheStore(cfg *health.Config) {
+	cfg.Stores = []health.ResultStore{
+		health.CacheStore{Store: "redis", Key: "health:results"},
+	}
 }
 ```
 
-Empty `Store` selects Laravel's default store. Empty `Key` selects `health:results`. A snapshot expires after one year if it is not replaced. Choose a shared store when checks and endpoints run in different processes. Memory cache does not survive a restart.
+`Store` can be any store configured in your application. An empty name selects the default store. Use a shared store when checks and endpoints run in separate processes. Results expire after one year if they are not replaced.

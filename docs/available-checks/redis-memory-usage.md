@@ -1,16 +1,26 @@
 ---
 title: Redis memory usage
-weight: 8
+weight: 18
 ---
 
-This check monitors Redis memory usage through `INFO memory`.
+This check makes sure Redis is not consuming too much memory. It fails when memory usage reaches the configured maximum.
+
+## Usage
+
+Here's how you can register the check.
 
 ```go
-health.Register("RedisMemory", health.RedisMemoryUsageCheck{
-    Connection: "default",
-    WarnAboveMB: 400,
-    FailAboveMB: 500,
-})
+func redisMemoryCheck() health.Registration {
+	return health.Register("RedisMemory", health.RedisMemoryUsageCheck{
+		Connection:  "default",
+		WarnAboveMB: 400,
+		FailAboveMB: 500,
+	})
+}
 ```
 
-Memory is `used_memory` divided by 1024 × 1024 and rounded to two decimals. The default failure limit is 500 MB, with no warning limit. Equality with a configured limit crosses it. The Redis user needs permission to run INFO. Missing or malformed memory data returns an error instead of reporting zero usage.
+The default failure limit is 500 MB, with no warning limit. The Redis user needs permission to run `INFO`.
+
+### Using a different connection
+
+To customize the monitored Redis connection, set `Connection` to its configured name.

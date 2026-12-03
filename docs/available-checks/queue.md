@@ -1,39 +1,60 @@
 ---
 title: Queue
-weight: 12
+weight: 16
 ---
 
-This check makes sure queued jobs execute within a reasonable time. The default maximum heartbeat age is five minutes.
+This check makes sure queued jobs are running. It works by dispatching a test job through a scheduled command and verifying that the job is handled on time.
+
+This check relies on cache.
+
+## Usage
+
+First, schedule `health:queue-check-dispatch-jobs` to run every minute. This command dispatches a small job to each queue you want to monitor.
 
 ```go
-health.Register("Queue", health.QueueCheck{
-    Queues: []string{"default", "emails"},
-    MaxAge: 5*time.Minute,
-    Store: "redis",
-})
+func Schedule(ctx context.Context, s *schedule.Schedule) {
+	s.Command("health:queue-check-dispatch-jobs").EveryMinute()
+}
 ```
 
-The default queue list contains only `default`. Each queue has its own heartbeat. Missing or older-than-limit heartbeats fail. Equality with the age limit is healthy.
-
-## Dispatching heartbeat jobs
-
-Call `health.DispatchQueueJobs(ctx)` every minute from Laravel's scheduler, or schedule the command `health:queue-check-dispatch-jobs`. Workers must process every configured queue. The dispatcher does not run automatically when you execute checks.
-
-Use a cache shared between the dispatcher, workers and web process. `Key` changes the default `health:queue:heartbeat` prefix. Queue names are appended to it.
-
-## Replacing the job
-
-Set `Config.JobFactory` to return your own serializable job. Its exported fields must carry the heartbeat key and store. The returned type is registered with Laravel's queue worker, not just dispatched.
+Next, register a `QueueCheck`. With no options, it monitors the `default` queue and fails if the dispatched job isn't handled within five minutes.
 
 ```go
-type ProbeJob struct { Heartbeat health.HeartbeatJob }
+func queueCheck() health.Registration {
+	return health.Register("Queue", health.QueueCheck{})
+}
+```
+
+Set `Queues` to monitor different queues. Make sure workers process all of them.
+
+```go
+func applicationQueueCheck() health.Registration {
+	return health.Register("Queue", health.QueueCheck{Queues: []string{"email", "payment"}})
+}
+```
+
+### Customizing job time
+
+Set `MaxAge`, for example `10*time.Minute`, to change how long a heartbeat remains healthy.
+
+### Customize the cache store
+
+Set `Store` to a shared cache store accessible to the scheduler, workers and web process. The test job writes a timestamp there for the check to read.
+
+### Replacing the job
+
+Set `Config.JobFactory` to use your own serializable job. The selected type is registered with Laravel's queue worker.
+
+```go
+type ProbeJob struct{ Heartbeat health.HeartbeatJob }
 
 func (j ProbeJob) Handle(ctx context.Context) error {
-    return j.Heartbeat.Handle(ctx)
+	return j.Heartbeat.Handle(ctx)
 }
 
-// Inside the package configuration callback:
-cfg.JobFactory = func(j health.HeartbeatJob) any {
-    return ProbeJob{Heartbeat: j}
+func configureJob(cfg *health.Config) {
+	cfg.JobFactory = func(j health.HeartbeatJob) any {
+		return ProbeJob{Heartbeat: j}
+	}
 }
 ```

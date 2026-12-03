@@ -1,14 +1,20 @@
 ---
 title: Environment
-weight: 4
+weight: 11
 ---
 
-This check makes sure your application is running in the expected environment. By default, the expected environment is production.
+This check makes sure your application is running in the right environment. By default, it fails when the environment is not `production`.
+
+## Usage
+
+Here's how you can register the check.
 
 ```go
-health.Register("Environment", health.EnvironmentCheck{})
+func environmentCheck() health.Registration {
+	return health.Register("Environment", health.EnvironmentCheck{})
+}
 ```
 
-## Setting the expected environment
+### Customizing the environment
 
-Set `Expected: "staging"` to check another environment. The result metadata contains both the actual and expected environment.
+To customize the expected environment, set `Expected`, for example `health.EnvironmentCheck{Expected: "staging"}`.

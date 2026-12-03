@@ -6,7 +6,7 @@ weight: 4
 All registered checks run when the command executes. You can manually run it with:
 
 ```sh
-laravel health:check
+go run . health:check
 ```
 
 This stores results and sends eligible notifications. Use one or more options to avoid that.
@@ -16,19 +16,19 @@ This stores results and sends eligible notifications. Use one or more options to
 By default the command exits successfully after completed probes, including failed probes. `--fail-command-on-failing-check` returns a nonzero exit code for warning, failed or crashed results. Skipped results do not fail the command. Infrastructure errors always fail the command.
 
 ```sh
-laravel health:check --fail-command-on-failing-check
+go run . health:check --fail-command-on-failing-check
 ```
 
 ## Avoid sending notifications
 
 ```sh
-laravel health:check --no-notification
+go run . health:check --no-notification
 ```
 
 ## Avoid storing results
 
 ```sh
-laravel health:check --do-not-store-results
+go run . health:check --do-not-store-results
 ```
 
 From application code, use `health.From(ctx).Run(ctx, health.RunOptions{NoNotification: true})`. Pass the request or job's context so Laravel configuration and fakes apply.
@@ -36,7 +36,7 @@ From application code, use `health.From(ctx).Run(ctx, health.RunOptions{NoNotifi
 ## List fresh results without storing them
 
 ```sh
-laravel health:list --fresh --do-not-store-results --no-notification --fail-command-on-failing-check
+go run . health:list --fresh --do-not-store-results --no-notification --fail-command-on-failing-check
 ```
 
 The command displays the fresh snapshot and uses it for the exit status, even when older stored results disagree. Stored results remain untouched. While checks are paused, it falls back to the latest stored snapshot.

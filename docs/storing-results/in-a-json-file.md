@@ -1,14 +1,25 @@
 ---
-title: In a JSON file
-weight: 4
+title: As JSON
+weight: 2
 ---
 
-Use `JSONFileStore` to write results to a Laravel filesystem disk.
+When using `JSONFileStore`, the latest check results are written to a JSON file.
+
+Configure the store in `Config.Stores`:
 
 ```go
-cfg.Stores = []health.ResultStore{
-    health.JSONFileStore{Disk: "local", Path: "health/results.json"},
+func configureJSONStore(cfg *health.Config) {
+	cfg.Stores = []health.ResultStore{
+		health.JSONFileStore{Disk: "s3", Path: "health.json"},
+	}
 }
 ```
 
-The disk can use a built-in or application-defined storage driver. The file contains the complete latest snapshot. Missing files mean no results yet. Invalid JSON returns an error. The driver owns write atomicity and concurrent-write behavior, so choose a single writer or a backend with suitable guarantees.
+`Disk` can be any disk configured in your application. Using an external disk such as S3 lets you read the latest results even when your application goes down. An external monitor should notice that `finishedAt` stops updating.
+
+The JSON has two top-level properties:
+
+- `finishedAt` is the Unix timestamp when the checks finished
+- `checkResults` contains the results of all checks
+
+You can parse the file to build a dashboard or let an external service monitor it.

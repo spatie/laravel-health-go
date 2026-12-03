@@ -1,16 +1,31 @@
 ---
 title: Used disk space
-weight: 6
+weight: 21
 ---
 
-This check makes sure you're not running out of disk space. It warns above 70% usage and fails above 90% by default.
+This check monitors the percentage of used disk space.
+
+By default, this check sends:
+
+- a warning when used disk space is above 70%
+- a failure when used disk space is above 90%
+
+## Usage
+
+Here's how you can register the check.
 
 ```go
-health.Register("UsedDiskSpace", health.UsedDiskSpaceCheck{
-    Path: "/",
-    WarnAbove: 70,
-    FailAbove: 90,
-})
+func diskSpaceCheck() health.Registration {
+	return health.Register("UsedDiskSpace", health.UsedDiskSpaceCheck{
+		Path:      "/",
+		WarnAbove: 70,
+		FailAbove: 90,
+	})
+}
 ```
 
-The default path is the current directory. Usage is rounded up to a whole percentage. Equality with either threshold does not cross it. Set `Usage` to supply a different platform measurement function, including in tests. Native measurement uses gopsutil rather than shelling out to `df`.
+The default path is the current directory.
+
+### Customizing the thresholds
+
+Set `WarnAbove` and `FailAbove` to customize the disk usage percentages. Set `Path` to choose which filesystem to check.

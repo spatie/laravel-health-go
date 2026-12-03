@@ -3,26 +3,42 @@ title: Conditionally running or modifying checks
 weight: 5
 ---
 
-You can run checks only when specified conditions are met. Conditions are evaluated on every run in the order you define them. All must pass.
+You can run certain checks only when specified conditions are met. Add functions to `Conditions` on the registration. They are evaluated every time a health check runs.
 
 ```go
-health.Registration{
-    Name: "Redis",
-    Check: health.RedisCheck{},
-    Conditions: []func(context.Context) bool{
-        func(ctx context.Context) bool {
-            return config.From(ctx).App.Env != "local"
-        },
-    },
+func redisCheck() health.Registration {
+	return health.Registration{
+		Name:  "Redis",
+		Check: health.RedisCheck{},
+		Conditions: []func(context.Context) bool{
+			func(ctx context.Context) bool {
+				return config.From(ctx).App.Env != "local"
+			},
+		},
+	}
 }
 ```
 
-By default, skipped checks count as failures for HTTP health status. Set `cfg.TreatSkippedAsFailure = false` to accept skipped results.
+This example imports `go.laravel.com/config`. By default, skipped checks count as failures for HTTP health status. Set `Config.TreatSkippedAsFailure = false` to change that.
+
+## Custom condition methods
+
+If you find yourself repeating a condition, use a named Go function and reuse it in each registration's `Conditions` slice.
+
+## Chaining conditions
+
+Add more than one function to `Conditions` to require multiple conditions. They are evaluated in order and all must pass.
 
 ## Modifying checks on a condition
 
-Use ordinary Go control flow inside the configuration callback to change a probe's options. Reuse condition functions instead of PHP macros.
+Use ordinary Go control flow to change a check's configuration. For example, use a smaller Redis memory limit in the local environment.
 
-## Failure grace periods
-
-Set `Registration.FailAfter` to report a failed probe as a warning until it has failed for that duration. At the exact boundary it becomes failed. Success resets the timer. `Registration.CacheStore` selects a shared cache for this state. Crashes do not receive a grace period.
+```go
+func redisMemoryCheck(local bool) health.Registration {
+	check := health.RedisMemoryUsageCheck{FailAboveMB: 1000}
+	if local {
+		check.FailAboveMB = 200
+	}
+	return health.Register("RedisMemory", check)
+}
+```

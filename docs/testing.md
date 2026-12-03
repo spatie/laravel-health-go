@@ -7,4 +7,4 @@ Run `go test -race ./...` to execute the tests and examples. Run `go vet ./...` 
 
 Run `staticcheck ./...` for additional Go diagnostics. Install it with `go install honnef.co/go/tools/cmd/staticcheck@latest`.
 
-Tests use isolated `laraveltest` applications, Laravel's clock, native mail and HTTP fakes, and real database-backed queue workers. They cover application view overrides, escaping, custom models, heartbeat jobs, notifications, concurrent runs, cancellation and command exit statuses. Test scheduled work by calling `ScheduleHeartbeat` and `DispatchQueueJobs` with `client.Context()`, not by running the scheduler.
+For testing checks in your application, see [testing](basic-usage/testing.md).

@@ -1,14 +1,18 @@
 ---
 title: Debug mode
-weight: 3
+weight: 10
 ---
 
-This check makes sure debug mode is set to the expected value. By default, the expected value is false.
+This check makes sure debug mode is set to `false`. It will fail when debug mode is `true`.
+
+## Usage
+
+Here's how you can register the check.
 
 ```go
-health.Register("DebugMode", health.DebugModeCheck{})
+func debugModeCheck() health.Registration {
+	return health.Register("DebugMode", health.DebugModeCheck{})
+}
 ```
 
-## Setting the expected debug mode
-
-Use `health.DebugModeCheck{Expected: true}` when you expect debug mode to be enabled. The check reads the host application's typed configuration, not the process environment directly.
+Set `Expected: true` if your application should have debug mode enabled.

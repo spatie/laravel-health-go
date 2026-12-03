@@ -1,14 +1,18 @@
 ---
 title: Via Slack
-weight: 3
+weight: 2
 ---
 
-Create a Slack incoming webhook and supply its URL from your application's secrets.
+When a check starts returning warnings or failures, you can get notified via Slack. No extra package is needed.
+
+Create an incoming webhook using the [Slack API docs](https://api.slack.com/messaging/webhooks), then pass its URL to your configuration callback.
 
 ```go
-cfg.Notifications = []health.Notifier{
-    health.WebhookNotifier{Channel: "slack", URL: slackWebhookURL},
+func configure(cfg *health.Config, slackWebhookURL string) {
+	cfg.Notifications = []health.Notifier{
+		health.WebhookNotifier{Channel: "slack", URL: slackWebhookURL},
+	}
 }
 ```
 
-The message has one attachment per eligible result, with status-specific colors. The webhook selects the Slack destination. Requests have a ten-second timeout and non-successful HTTP responses fail delivery. Do not commit webhook URLs to source control.
+The webhook selects the Slack destination. Keep its URL in your application's secrets, not in source control.

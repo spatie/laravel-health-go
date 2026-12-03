@@ -1,6 +1,6 @@
 ---
 title: Support us
-weight: 100
+weight: 2
 ---
 
 [<img src="https://spatie.be/github-ad-image/laravel-health-go.jpg" alt="Support Spatie's open source work" width="419px" />](https://spatie.be/github-ad-click/laravel-health-go)

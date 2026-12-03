@@ -6,9 +6,11 @@ weight: 5
 You might want to register generic checks more than once, such as pinging multiple sites. Each registration must have a unique name.
 
 ```go
-cfg.Checks = []health.Registration{
-    health.Register("Website", health.PingCheck{URL: "https://example.com"}),
-    health.Register("API", health.PingCheck{URL: "https://api.example.com"}),
+func configure(cfg *health.Config) {
+	cfg.Checks = []health.Registration{
+		health.Register("Website", health.PingCheck{URL: "https://example.com"}),
+		health.Register("API", health.PingCheck{URL: "https://api.example.com"}),
+	}
 }
 ```
 

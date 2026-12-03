@@ -1,17 +1,33 @@
 ---
 title: Reverb
-weight: 9
+weight: 18
 ---
 
-This check verifies connectivity and credentials through Reverb's Pusher-compatible channel listing API.
+This check makes sure your application can communicate with your [Laravel Reverb](https://reverb.laravel.com) server.
+
+It sends a signed, read-only request to Reverb's channels endpoint. No event is broadcast.
+
+## Usage
+
+Here's how you can register the check. Supply the server URL and credentials from your application's configuration.
 
 ```go
-health.Register("Reverb", health.ReverbCheck{
-    URL: "https://reverb.example.com",
-    AppID: appID,
-    Key: appKey,
-    Secret: appSecret,
-})
+func reverbCheck(url, appID, key, secret string) health.Registration {
+	return health.Register("Reverb", health.ReverbCheck{
+		URL:    url,
+		AppID:  appID,
+		Key:    key,
+		Secret: secret,
+	})
+}
 ```
 
-Supply credentials from your application's secret configuration. Requests use an HMAC-SHA256 signature and a one-second default timeout. Empty channel lists are healthy. Unauthorized, malformed or unsuccessful responses fail. This checks the HTTP API, not end-to-end WebSocket delivery.
+The check fails when required settings are missing, the server cannot be reached, the credentials are rejected or the response is not a valid channel listing.
+
+### Customizing the timeout
+
+By default, the check has a timeout of one second. Set `Timeout` to change the maximum request duration.
+
+### What this check does not verify
+
+This is not a WebSocket handshake or subscription check. Reverb's HTTP API does not independently validate the app key. It also does not verify that browsers can reach your public WebSocket host. Use an external uptime monitor for that.

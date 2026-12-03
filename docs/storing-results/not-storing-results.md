@@ -1,10 +1,16 @@
 ---
 title: Not storing results
-weight: 5
+weight: 4
 ---
 
-If you don't want to store results, set `cfg.Stores = nil`. Runs still return their snapshot and can send notifications.
+If you only want to run checks when visiting an HTTP or JSON endpoint, you can keep results in memory instead of persisting them.
 
-For a single run, use `RunOptions{DoNotStoreResults: true}` or `laravel health:check --do-not-store-results`.
+```go
+func configureInMemoryResults(cfg *health.Config) {
+	cfg.Stores = []health.ResultStore{&health.MemoryStore{}}
+}
+```
 
-HTTP handlers read the first configured result store after running checks. Without a store, detailed JSON returns null and the simple endpoint returns 503. Use the returned snapshot directly when you want a stateless integration.
+With fresh results enabled, the endpoint runs the checks and reads the in-memory snapshot in the same process. This does not keep a history or share results between processes.
+
+If you only need notifications or the snapshot returned by `Run`, set `Config.Stores = nil` to disable storage completely. Without a store, the built-in detailed endpoint returns null and the simple endpoint returns 503.

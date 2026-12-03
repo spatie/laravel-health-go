@@ -1,18 +1,30 @@
 ---
 title: Flare error count
-weight: 9
+weight: 12
 ---
 
-This check monitors how many error occurrences Flare recorded for a project.
+This check monitors the number of errors and exceptions your application reports to [Flare](https://flareapp.io). You'll need a Flare account.
+
+By default, this check sends:
+
+- a warning when more than 500 errors were reported in the past 60 minutes
+- a failure when more than 1000 errors were reported in the past 60 minutes
+
+## Usage
+
+To start using this check, you need a Flare API token and project ID. Check the [Flare docs](https://flareapp.io/docs) for how to get these values.
+
+Here's how you can register the check.
 
 ```go
-health.Register("FlareErrors", health.FlareErrorOccurrenceCountCheck{
-    ProjectID: projectID,
-    APIToken: token,
-    Period: time.Hour,
-    WarnAbove: 500,
-    FailAbove: 1000,
-})
+func flareCheck(projectID int64, token string) health.Registration {
+	return health.Register("FlareErrors", health.FlareErrorOccurrenceCountCheck{
+		ProjectID: projectID,
+		APIToken:  token,
+	})
+}
 ```
 
-Defaults are the preceding hour, warning above 500 and failure above 1000. Equality does not cross a threshold. The token and project ID are required. `BaseURL` can select a test server. API errors or a response without a count return errors, not zero errors.
+## Customizing the amount of errors
+
+Set `WarnAbove` and `FailAbove` to customize the number of errors that triggers a warning or failure. Set `Period` to change the time period.

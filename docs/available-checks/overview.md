@@ -3,14 +3,16 @@ title: Overview
 weight: 1
 ---
 
-The following checks are available out of the box. Register each with a unique name using `health.Register`.
+Using this package you can register one or more checks to verify the health of your application.
 
+These are the checks created by us:
+
+- [Application Cache](cache.md)
 - [Backups](backups.md)
-- [Cache](cache.md)
 - [Cached config, routes and events](cached-config-routes-and-events.md), through a Go deployment adapter
 - [CPU load](cpu-load.md)
-- [Database connection count](db-connection-count.md)
 - [Database connection](db-connection.md)
+- [Database connection count](db-connection-count.md)
 - [Database size](db-size-check.md)
 - [Database table size](db-table-size-check.md)
 - [Debug mode](debug-mode.md)
@@ -20,10 +22,14 @@ The following checks are available out of the box. Register each with a unique n
 - [Meilisearch](meilisearch.md)
 - [Ping](ping.md)
 - [Queue](queue.md)
-- [Redis memory usage](redis-memory-usage.md)
 - [Redis](redis.md)
+- [Redis memory usage](redis-memory-usage.md)
 - [Reverb](reverb.md)
 - [Schedule](schedule.md)
 - [Used disk space](used-disk-space.md)
 
 The optional PHP [security advisories](security-advisories.md) check is not included. You can [create a custom check](../basic-usage/creating-custom-checks.md) for application-specific dependencies.
+
+## Third party checks
+
+If you have created a custom check, consider packaging it so others can use it too. PHP health-check packages cannot be installed in Go applications.

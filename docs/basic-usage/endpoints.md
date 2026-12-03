@@ -6,12 +6,14 @@ weight: 5
 The package has handlers for a status page, a readiness response and detailed JSON. Register them on your application's router.
 
 ```go
-route.Get("/health", health.Simple)
-route.Get("/health/results", health.JSONResults)
-route.Get("/health/page", health.Page)
+func routes(r *routing.Router, _ *config.Config) {
+	r.Get("/health", health.Simple)
+	r.Get("/health/results", health.JSONResults)
+	r.Get("/health/page", health.Page)
+}
 ```
 
-Use Laravel's bare routes for load-balancer probes without session or CSRF middleware.
+Import `go.laravel.com/routing` and `go.laravel.com/config`. Add this function to `Options.Routes.Bare` for load-balancer probes without session or CSRF middleware.
 
 ## Status page
 

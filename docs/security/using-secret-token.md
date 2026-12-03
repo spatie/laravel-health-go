@@ -1,12 +1,26 @@
 ---
-title: Using secret token
+title: Using Secret Token
 weight: 1
 ---
 
-Health results can contain sensitive information. Protect endpoints with a secret token or your own authorization middleware.
+If you want a simple way to protect an endpoint from unwanted access over the internet, you can use a secret token.
 
-Set `HEALTH_SECRET_TOKEN` in the host environment or `Config.SecretToken` in the registration callback. The caller must send the same value in `X-Secret-Token`. Comparison is constant-time. Missing or incorrect headers return 403 before running checks.
+## Usage
 
-The built-in secret protects `Simple`, `JSONResults` and `Page`. An empty configured token disables that protection. Routes are never registered automatically except the explicitly enabled Oh Dear route, which always requires its separate Oh Dear secret.
+Define the secret token in your application's `.env` file:
 
-Use HTTPS and avoid tokens in query strings. Browser dashboard sessions are better protected with the host application's authentication middleware. Keep credentials out of metadata, labels and notification messages.
+```env
+HEALTH_SECRET_TOKEN=your-secret-token
+```
+
+The `Simple`, `JSONResults` and `Page` handlers require this token when it is configured. Add `X-Secret-Token` to the request headers:
+
+```text
+X-Secret-Token: your-secret-token
+```
+
+A missing or incorrect token returns 403 before running checks. An empty configured token disables this protection. The Oh Dear endpoint uses its [own secret](../configuring-notifications/via-oh-dear.md).
+
+## Warning
+
+Use HTTPS to keep the token private. For a browser dashboard, consider your application's authentication middleware instead. Health results can contain sensitive information.

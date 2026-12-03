@@ -1,4 +1,4 @@
 ---
-title: Viewing results
-weight: 5
+title: Viewing check results
+weight: 3
 ---

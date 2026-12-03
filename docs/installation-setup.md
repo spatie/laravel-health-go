@@ -13,27 +13,27 @@ Add the package explicitly in `bootstrap/app.go`. Installing the module alone do
 
 ```go
 import (
-    health "github.com/spatie/laravel-health-go"
-    laravel "go.laravel.com"
+	health "github.com/spatie/laravel-health-go"
+	laravel "go.laravel.com"
 )
 
 func Options() laravel.Options {
-    return laravel.Options{
-        Packages: []laravel.Package{
-            health.New(func(cfg *health.Config) {
-                cfg.Checks = []health.Registration{
-                    health.Register("UsedDiskSpace", health.UsedDiskSpaceCheck{}),
-                    health.Register("Database", health.DatabaseCheck{}),
-                }
-            }),
-        },
-    }
+	return laravel.Options{
+		Packages: []laravel.Package{
+			health.New(func(cfg *health.Config) {
+				cfg.Checks = []health.Registration{
+					health.Register("UsedDiskSpace", health.UsedDiskSpaceCheck{}),
+					health.Register("Database", health.DatabaseCheck{}),
+				}
+			}),
+		},
+	}
 }
 ```
 
-## Configuration
+## Publishing the config file
 
-Callbacks passed to `New` run after environment defaults. Every application gets a fresh runner. Create mutable stores and probes inside the callback if they must not be shared between applications.
+There is no config file to publish. Use the callback passed to `health.New` to change the configuration. It runs after these environment settings have been read.
 
 | Environment variable | Default |
 | --- | --- |
@@ -46,35 +46,37 @@ Callbacks passed to `New` run after environment defaults. Every application gets
 | `HEALTH_FRESH_RESULTS` | `true` |
 | `OH_DEAR_HEALTH_CHECK_SECRET` | Empty |
 
-Invalid typed environment values stop startup. Routes are opt-in. Protect detailed results with a secret or your application's authorization middleware.
+Protect detailed result routes with a secret or your application's authorization middleware.
 
 ## Migrating the database
 
 No migration is needed for the default cache store. For database history, set `cfg.Stores = []health.ResultStore{health.DatabaseStore("")}` and add this application migration:
 
 ```go
-db.Migration{
-    Name: "2026_12_02_000001_create_health_history",
-    Run: health.CreateHistoryTable,
+func migrations() []db.Migration {
+	return []db.Migration{{
+		Name: "2026_12_02_000001_create_health_history",
+		Run:  health.CreateHistoryTable,
+	}}
 }
 ```
 
-Register your database driver and run `laravel migrate`. For a custom model, supply its own migration and `ModelStore[T]` adapter.
+Register your database driver and run `go run . migrate`. For a custom model, supply its own migration and `ModelStore[T]` adapter.
 
 ## Running the checks by scheduling a command
 
 Schedule a call every minute in the application's `Options.Schedule`:
 
 ```go
-func(ctx context.Context, s *schedule.Schedule) {
-    s.Call("health-check", func(ctx context.Context) error {
-        _, err := health.From(ctx).Run(ctx, health.RunOptions{})
-        return err
-    }).EveryMinute()
+func Schedule(ctx context.Context, s *schedule.Schedule) {
+	s.Call("health-check", func(ctx context.Context) error {
+		_, err := health.From(ctx).Run(ctx, health.RunOptions{})
+		return err
+	}).EveryMinute()
 }
 ```
 
-Run `laravel schedule:work` under your process supervisor. Use a shared cache such as Redis or the database for heartbeat jobs and scheduled commands running in separate processes. Laravel's memory cache is process-local.
+Run `go run . schedule:work` under your process supervisor. Use a shared cache such as Redis or the database when checks and heartbeats run in separate processes.
 
 ## Running checks by sending HTTP requests
 

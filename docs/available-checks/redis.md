@@ -1,12 +1,20 @@
 ---
 title: Redis
-weight: 8
+weight: 17
 ---
 
-This check makes sure the application can connect to Redis by sending PING.
+This check makes sure Redis is running. By default, it checks the `default` connection.
+
+## Usage
+
+Here's how you can register the check.
 
 ```go
-health.Register("Redis", health.RedisCheck{Connection: "default"})
+func redisCheck() health.Registration {
+	return health.Register("Redis", health.RedisCheck{Connection: "default"})
+}
 ```
 
-`Connection` names a connection registered in the host's Redis configuration. Its default is `default`. Connection and ping failures produce failed results.
+### Customizing the connection
+
+To customize the monitored Redis connection, set `Connection` to its configured name.

@@ -4,7 +4,22 @@
 [![Tests](https://img.shields.io/github/actions/workflow/status/spatie/laravel-health-go/ci.yml?branch=main&style=flat-square)](https://github.com/spatie/laravel-health-go/actions/workflows/ci.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/spatie/laravel-health-go.svg)](https://pkg.go.dev/github.com/spatie/laravel-health-go)
 
-Monitor disk usage, databases, cache, Redis, queue workers, scheduled tasks and remote services. Store results, show a dashboard and receive notifications when checks need attention.
+Using this package you can monitor the health of your application by registering checks.
+
+Here's an example where we'll monitor available disk space.
+
+```go
+func configure(cfg *health.Config) {
+	cfg.Checks = []health.Registration{
+		health.Register("UsedDiskSpace", health.UsedDiskSpaceCheck{
+			WarnAbove: 70,
+			FailAbove: 90,
+		}),
+	}
+}
+```
+
+When used disk space is over 70%, the check returns a warning. Above 90%, it returns a failure. You can get notified via mail, Slack, Microsoft Teams or Oh Dear.
 
 ## Support us
 
@@ -26,21 +41,21 @@ Install the package explicitly in `bootstrap/app.go`:
 
 ```go
 import (
-    health "github.com/spatie/laravel-health-go"
-    laravel "go.laravel.com"
+	health "github.com/spatie/laravel-health-go"
+	laravel "go.laravel.com"
 )
 
 func Options() laravel.Options {
-    return laravel.Options{
-        Packages: []laravel.Package{
-            health.New(func(cfg *health.Config) {
-                cfg.Checks = []health.Registration{
-                    health.Register("UsedDiskSpace", health.UsedDiskSpaceCheck{}),
-                    health.Register("Database", health.DatabaseCheck{}),
-                }
-            }),
-        },
-    }
+	return laravel.Options{
+		Packages: []laravel.Package{
+			health.New(func(cfg *health.Config) {
+				cfg.Checks = []health.Registration{
+					health.Register("UsedDiskSpace", health.UsedDiskSpaceCheck{}),
+					health.Register("Database", health.DatabaseCheck{}),
+				}
+			}),
+		},
+	}
 }
 ```
 
@@ -50,15 +65,15 @@ This package requires Laravel Go `go.laravel.com v0.1.0`.
 
 ```go
 func checkHealth(ctx context.Context) (*health.Snapshot, error) {
-    return health.From(ctx).Run(ctx, health.RunOptions{})
+	return health.From(ctx).Run(ctx, health.RunOptions{})
 }
 ```
 
-Pass the handler's request or a job's context. The function returns the snapshot and any run error to its caller. Schedule runs every minute or run `laravel health:check` manually. Register `health.Simple`, `health.JSONResults` or `health.Page` on your application's router for HTTP access.
+Pass the handler's request or a job's context. Schedule runs every minute or run `go run . health:check` manually. Register `health.Simple`, `health.JSONResults` or `health.Page` on your application's router for HTTP access.
 
-The default store uses Laravel's configured cache. Checks, stores, database models, heartbeat jobs, notification channels and the dashboard renderer are replaceable. Configuration callbacks run after environment defaults.
+The default store uses Laravel's configured cache. You can also store results in the database or a JSON file.
 
-The dashboard is the embedded Laravel view `health::dashboard`. Override it in `resources/views/vendor/health/dashboard.html`, or keep using `PageRenderer` for custom rendering. `health:list --fresh --do-not-store-results` displays and evaluates the fresh run without replacing stored results.
+The package includes a dashboard. You can override its view in `resources/views/vendor/health/dashboard.html`.
 
 This is a Go port of [spatie/laravel-health](https://github.com/spatie/laravel-health). Read the [port differences](docs/introduction.md#differences-from-php) before migrating an existing installation.
 

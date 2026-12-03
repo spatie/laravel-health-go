@@ -6,14 +6,16 @@ weight: 3
 If you want to monitor another aspect of your app, create your own check. A check is any Go type implementing `Run(context.Context) (health.Result, error)`. A `CheckFunc` is convenient for a short check.
 
 ```go
-health.Register("SearchIndex", health.CheckFunc(func(ctx context.Context) (health.Result, error) {
-    return health.Result{
-        Status: health.Warning,
-        NotificationMessage: "The search index is behind.",
-        ShortSummary: "12 pending documents",
-        Meta: map[string]any{"pending_documents": 12},
-    }, nil
-}))
+func searchIndexCheck() health.Registration {
+	return health.Register("SearchIndex", health.CheckFunc(func(ctx context.Context) (health.Result, error) {
+		return health.Result{
+			Status:              health.Warning,
+			NotificationMessage: "The search index is behind.",
+			ShortSummary:        "12 pending documents",
+			Meta:                map[string]any{"pending_documents": 12},
+		}, nil
+	}))
+}
 ```
 
 ## Creating results

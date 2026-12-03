@@ -1,23 +1,78 @@
 ---
 title: Backups
-weight: 14
+weight: 2
 ---
 
-This check monitors backup counts, ages and file sizes.
+Using a package like [spatie/laravel-backup-go](https://spatie.be/docs/laravel-backup-go) you can create backups of your application. The backups are stored as zip files in a directory.
+
+`BackupsCheck` verifies whether your backups are up to date. It can check:
+
+- the age of the youngest backup
+- the age of the oldest backup
+- the number of backups
+- the size of the backups
+
+## Usage
+
+Here's how you can register the check. Set `Glob` to specify where the backups are stored.
 
 ```go
-minimum := 3
-health.Register("Backups", health.BackupsCheck{
-    Glob: "/var/backups/*.zip",
-    MinimumCount: &minimum,
-    MinimumBytes: 1024*1024,
-})
+func backupCheck() health.Registration {
+	return health.Register("Backups", health.BackupsCheck{Glob: "/path/to/backups/*.zip"})
+}
 ```
 
-Supply a local `Glob`, a Laravel `Disk` with `Directory`, or a custom `List` function returning `[]health.BackupFile`. A custom listing takes precedence and can fetch remote metadata in one request. `ParseModified` can derive timestamps from filenames instead of modification times.
+### Check the number of the backups
 
-Set `YoungestAfter` and `OldestBefore` to absolute timestamps for age limits. Equality does not pass either boundary. Compute relative timestamps inside a custom check's Run method rather than freezing them at application startup.
+Set `MinimumCount` and `MaximumCount` to check whether the number of backups is within a range. Both limits are optional.
 
-Use `MinimumCount` and `MaximumCount` pointers for optional limits, including zero. No files always fails. Set `OnlyFirstAndLast` to restrict the size check to the oldest and youngest backups.
+```go
+func backupCountCheck() health.Registration {
+	minimum, maximum := 5, 10
+	return health.Register("Backups", health.BackupsCheck{
+		Glob:         "/path/to/backups/*.zip",
+		MinimumCount: &minimum,
+		MaximumCount: &maximum,
+	})
+}
+```
 
-As in PHP, the size requirement passes when **at least one** selected backup meets `MinimumBytes`. It does not require every file to meet that size. Use a custom check if your backup policy differs.
+### Check the age of the backups
+
+Set `YoungestAfter` to require a recent backup and `OldestBefore` to require an older backup. Calculate relative dates inside a check so they move forward on each run.
+
+```go
+func backupAgeCheck() health.Registration {
+	return health.Register("Backups", health.CheckFunc(func(ctx context.Context) (health.Result, error) {
+		now := date.Now(ctx)
+		return (health.BackupsCheck{
+			Glob:          "/path/to/backups/*.zip",
+			YoungestAfter: now.Add(-24 * time.Hour),
+			OldestBefore:  now.Add(-7 * 24 * time.Hour),
+		}).Run(ctx)
+	}))
+}
+```
+
+This example imports `go.laravel.com/date`. It requires a backup newer than one day and an oldest backup older than one week.
+
+### Specify a minimum size
+
+Set `MinimumBytes` to require a minimum backup size. The check passes this requirement when at least one selected backup meets that size.
+
+### Check backups on external filesystems
+
+Set `Disk` to any disk configured in your Laravel Go application and `Directory` to the backup directory.
+
+```go
+func remoteBackupCheck() health.Registration {
+	return health.Register("Backups", health.BackupsCheck{
+		Disk:             "backups",
+		Directory:        "backups",
+		MinimumBytes:     20 * 1024 * 1024,
+		OnlyFirstAndLast: true,
+	})
+}
+```
+
+Set `OnlyFirstAndLast` to check sizes only on the oldest and youngest backups. `ParseModified` can derive timestamps from filenames. For remote listings that can supply all metadata at once, provide a `List` function returning `([]health.BackupFile, error)`.
