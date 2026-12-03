@@ -6,7 +6,7 @@ weight: 4
 You can install the package with Go:
 
 ```sh
-go get github.com/spatie/laravel-health-go@v0.1.0
+go get github.com/spatie/laravel-health-go@v0.1.1
 ```
 
 Add the package explicitly in `bootstrap/app.go`. Installing the module alone does not activate it.
