@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.1.1
+
+- Display and evaluate the fresh snapshot in `health:list` when result storage is disabled.
+- Register the embedded `health::dashboard` view with Laravel so applications can override it and use native template helpers.
+- `RenderPage` now requires an application context because it uses Laravel's view engine. Its signature and `PageRenderer` remain unchanged.
+
 ## v0.1.0
 
 - Initial Go port of Spatie Laravel Health using Laravel Go v0.1.0.

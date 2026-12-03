@@ -47,14 +47,19 @@ func (c *ListCommand) Flags(f *flag.FlagSet) {
 	f.BoolVar(&c.fail, "fail-command-on-failing-check", false, "Exit with an error when stored checks fail")
 }
 func (c *ListCommand) Run(ctx context.Context, out *console.Console) error {
+	var snapshot *Snapshot
+	var err error
 	if c.fresh {
-		if _, err := From(ctx).Run(ctx, RunOptions{DoNotStoreResults: c.noStore, NoNotification: c.noNotification}); err != nil {
+		snapshot, err = From(ctx).Run(ctx, RunOptions{DoNotStoreResults: c.noStore, NoNotification: c.noNotification})
+		if err != nil {
 			return err
 		}
 	}
-	snapshot, err := From(ctx).Latest(ctx)
-	if err != nil {
-		return err
+	if snapshot == nil {
+		snapshot, err = From(ctx).Latest(ctx)
+		if err != nil {
+			return err
+		}
 	}
 	if snapshot == nil {
 		out.Infof("No health results yet")

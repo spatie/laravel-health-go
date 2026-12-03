@@ -5,6 +5,7 @@ import (
 	"errors"
 	"sync"
 	"testing"
+	"testing/fstest"
 	"time"
 
 	health "github.com/spatie/laravel-health-go"
@@ -198,4 +199,35 @@ func TestConcurrentRunsAndFakes(t *testing.T) {
 		})
 	}
 	wg.Wait()
+}
+
+func TestFreshListWithoutStorageUsesFreshResults(t *testing.T) {
+	client := newApp(t, func(c *health.Config) {
+		c.Checks = []health.Registration{health.Register("probe", probe(health.OK))}
+	})
+	run(t, client)
+	if err := health.From(client.Context()).Fake("probe", probe(health.Failed)); err != nil {
+		t.Fatal(err)
+	}
+	client.Command("health:list --fresh --do-not-store-results --no-notification --fail-command-on-failing-check").
+		AssertFailed().AssertErrorOutputContains("failed")
+	latest, err := health.From(client.Context()).Latest(client.Context())
+	if err != nil || latest.CheckResults[0].Status != health.OK {
+		t.Fatalf("stored results changed: %+v, %v", latest, err)
+	}
+}
+
+func TestDashboardUsesApplicationViewOverride(t *testing.T) {
+	client := laraveltest.New(t, laravel.Options{
+		Packages: []laravel.Package{health.New(func(c *health.Config) {
+			c.Checks = []health.Registration{health.Register("<probe>", probe(health.OK))}
+		})},
+		Views: fstest.MapFS{"vendor/health/dashboard.html": &fstest.MapFile{
+			Data: []byte(`<h1>{{config.App.Name}}</h1>{{range .CheckResults}}<p>{{.Label}}</p>{{end}}`),
+		}},
+		Routes: laravel.Routes{Bare: func(route *routing.Router, _ *config.Config) {
+			route.Get("/health/page", health.Page)
+		}},
+	})
+	client.Get("/health/page").AssertOK().AssertSee("&lt;probe&gt;").AssertDontSee("Application health")
 }

@@ -15,4 +15,8 @@ The handler runs fresh checks by default. Set `Config.FreshResults = false` to s
 
 ## Customizing the view
 
+The default dashboard is the embedded Laravel view `health::dashboard`. Override it in `resources/views/vendor/health/dashboard.html`. Include application views in `laravel.Options.Views` when building your binary, as described in Laravel Go's views guide. The template receives `*health.Snapshot` as its data, or nil when no results exist. Laravel's template helpers and HTML escaping apply.
+
 Set `Config.PageRenderer` to a function with signature `func(context.Context, *health.Snapshot) (string, error)`. It replaces the entire document, including styling and theme. The handler still handles authorization, result loading and cache headers. A nil snapshot means no stored results. Your renderer owns HTML escaping.
+
+`health.RenderPage` uses the application's view engine and requires an application context, such as the request or `client.Context()` in a test. A plain `context.Background()` no longer works.

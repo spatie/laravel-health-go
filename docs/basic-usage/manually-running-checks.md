@@ -32,3 +32,11 @@ laravel health:check --do-not-store-results
 ```
 
 From application code, use `health.From(ctx).Run(ctx, health.RunOptions{NoNotification: true})`. Pass the request or job's context so Laravel configuration and fakes apply.
+
+## List fresh results without storing them
+
+```sh
+laravel health:list --fresh --do-not-store-results --no-notification --fail-command-on-failing-check
+```
+
+The command displays the fresh snapshot and uses it for the exit status, even when older stored results disagree. Stored results remain untouched. While checks are paused, it falls back to the latest stored snapshot.

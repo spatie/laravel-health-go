@@ -19,7 +19,7 @@ We highly appreciate you sending us a postcard from your hometown, mentioning wh
 Requires Go 1.27 or newer.
 
 ```sh
-go get github.com/spatie/laravel-health-go@v0.1.0
+go get github.com/spatie/laravel-health-go@v0.1.1
 ```
 
 Install the package explicitly in `bootstrap/app.go`:
@@ -55,6 +55,8 @@ snapshot, err := health.From(ctx).Run(ctx, health.RunOptions{})
 Pass the handler's request or a job's context. Handle the error before reading the snapshot. Schedule runs every minute or run `laravel health:check` manually. Register `health.Simple`, `health.JSONResults` or `health.Page` on your application's router for HTTP access.
 
 The default store uses Laravel's configured cache. Checks, stores, database models, heartbeat jobs, notification channels and the dashboard renderer are replaceable. Configuration callbacks run after environment defaults.
+
+The dashboard is the embedded Laravel view `health::dashboard`. Override it in `resources/views/vendor/health/dashboard.html`, or keep using `PageRenderer` for custom rendering. `health:list --fresh --do-not-store-results` displays and evaluates the fresh run without replacing stored results.
 
 This is a Go port of [spatie/laravel-health](https://github.com/spatie/laravel-health). Read the [port differences](docs/introduction.md#differences-from-php) before migrating an existing installation.
 

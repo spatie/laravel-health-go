@@ -3,6 +3,7 @@ package health
 import (
 	"context"
 	"errors"
+	"io/fs"
 	"time"
 
 	laravel "go.laravel.com"
@@ -67,8 +68,13 @@ func (p *Package) Register(app *laravel.Registrar) error {
 	if cfg.NotificationThrottle < 0 {
 		return errors.New("health: notification throttle must not be negative")
 	}
+	files, err := fs.Sub(views, "views")
+	if err != nil {
+		return err
+	}
 	runner := &Runner{config: cfg}
 	app.Services(runner)
+	app.Views("health", files)
 	app.Jobs(cfg.JobFactory(HeartbeatJob{}))
 	app.Commands(&RunCommand{}, &ListCommand{}, &PauseCommand{}, &ResumeCommand{}, &ScheduleHeartbeatCommand{}, &DispatchQueueJobsCommand{})
 	if cfg.OhDearPath != "" {
