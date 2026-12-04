@@ -34,7 +34,7 @@ We highly appreciate you sending us a postcard from your hometown, mentioning wh
 Requires Go 1.27 or newer.
 
 ```sh
-go get github.com/spatie/laravel-health-go@v0.1.1
+go get github.com/spatie/laravel-health-go@v0.1.2
 ```
 
 Install the package explicitly in `bootstrap/app.go`:
@@ -59,7 +59,7 @@ func Options() laravel.Options {
 }
 ```
 
-This package requires Laravel Go `go.laravel.com v0.1.0`.
+This package requires Laravel Go `go.laravel.com v0.2.0` or newer.
 
 ## Usage
 

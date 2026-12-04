@@ -86,7 +86,7 @@ func (c RedisCheck) Run(ctx context.Context) (Result, error) {
 	if name == "" {
 		name = "default"
 	}
-	client, err := redis.From(ctx).Client(name)
+	client, err := redis.Manager(ctx).Client(name)
 	r := Result{Status: Failed, Meta: map[string]any{"connection_name": name}, NotificationMessage: "Could not connect to Redis."}
 	if err != nil {
 		return r, nil
@@ -108,7 +108,7 @@ func (c RedisMemoryUsageCheck) Run(ctx context.Context) (Result, error) {
 	if name == "" {
 		name = "default"
 	}
-	client, err := redis.From(ctx).Client(name)
+	client, err := redis.Manager(ctx).Client(name)
 	if err != nil {
 		return Result{}, err
 	}

@@ -257,7 +257,7 @@ func cacheFor(ctx context.Context, name string) *cache.Cache {
 	if name == "" {
 		name = config.From(ctx).Cache.Store
 	}
-	return cache.Named(ctx, name)
+	return cache.Use(name)
 }
 
 func validateChecks(checks []Registration) ([]Registration, error) {

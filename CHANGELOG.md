@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.2
+
+- Require Laravel Go v0.2.0 and adapt named cache access and Redis connection lookup.
+- Preserve failed health results for missing Redis connections instead of panicking.
+
 ## v0.1.1
 
 - Display and evaluate the fresh snapshot in `health:list` when result storage is disabled.

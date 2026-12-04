@@ -20,6 +20,18 @@ import (
 	"go.laravel.com/queuetest"
 )
 
+func TestMissingRedisConnectionsReportFailure(t *testing.T) {
+	client := laraveltest.New(t, laravel.Options{})
+	ctx := client.Context()
+	result, err := (health.RedisCheck{Connection: "missing"}).Run(ctx)
+	if err != nil || result.Status != health.Failed || result.Meta["connection_name"] != "missing" {
+		t.Fatalf("missing Redis connection = %+v, %v", result, err)
+	}
+	if _, err := (health.RedisMemoryUsageCheck{Connection: "missing"}).Run(ctx); err == nil {
+		t.Fatal("missing Redis memory connection should return an error")
+	}
+}
+
 func TestDiskThresholdsAreStrictAndFailureWins(t *testing.T) {
 	for _, tc := range []struct {
 		value float64
