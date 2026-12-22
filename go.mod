@@ -5,7 +5,7 @@ go 1.27
 require (
 	github.com/robfig/cron/v3 v3.0.1
 	github.com/shirou/gopsutil/v4 v4.26.11
-	go.laravel.com v0.4.0
+	go.laravel.com v0.5.0
 )
 
 require (
